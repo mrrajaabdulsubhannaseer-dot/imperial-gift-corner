@@ -601,6 +601,67 @@ nav.main a{font-size:.78rem;letter-spacing:.18em;white-space:nowrap;padding:10px
 @media(max-width:420px){
   .logo-igc{font-size:1.5rem;letter-spacing:.12em}
 }
+
+/* ===== WhatsApp dialog: details first, then WhatsApp ===== */
+.wa-dialog-overlay{
+  position:fixed;inset:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(58,13,25,.58);backdrop-filter:blur(5px);
+  opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s;
+}
+.wa-dialog-overlay.open{opacity:1;visibility:visible}
+.wa-dialog{
+  position:relative;width:100%;max-width:480px;
+  max-height:calc(100dvh - 48px);overflow-y:auto;
+  background:linear-gradient(180deg,#fff 0%,var(--ivory) 100%);
+  border:1px solid var(--gold-soft);border-radius:26px;
+  padding:36px 34px 30px;
+  box-shadow:0 36px 80px rgba(58,13,25,.38);
+  transform:translateY(14px) scale(.98);transition:transform .28s ease;
+}
+.wa-dialog-overlay.open .wa-dialog{transform:none}
+.wa-dialog-close{
+  position:absolute;top:14px;right:14px;width:40px;height:40px;
+  border:1px solid var(--line);border-radius:50%;background:#fff;
+  color:var(--wine);font-size:1.25rem;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.2s;
+}
+.wa-dialog-close:hover{background:var(--blush);color:var(--rose)}
+.wa-dialog-icon{
+  width:56px;height:56px;border-radius:50%;margin-bottom:18px;
+  background:linear-gradient(135deg,#25d366,#128c7e);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 12px 26px rgba(18,140,126,.35);
+}
+.wa-dialog-icon svg{width:30px;height:30px;color:#fff}
+.wa-dialog h2{font-size:1.75rem;margin-bottom:8px;padding-right:36px}
+.wa-dialog .wa-dialog-sub{color:var(--muted);font-size:.97rem;margin-bottom:22px}
+.wa-dialog-product{
+  display:none;background:var(--blush);border:1px solid var(--blush2);
+  border-radius:16px;padding:13px 17px;margin-bottom:20px;
+}
+.wa-dialog-product.show{display:block}
+.wa-dialog-product span{display:block;font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--rose)}
+.wa-dialog-product b{font-family:var(--serif);font-size:1.14rem;color:var(--wine);line-height:1.3}
+.wa-dialog .field select,.wa-dialog .field input,.wa-dialog .field textarea{background:#fff;border-radius:12px}
+.wa-dialog .field select:focus,.wa-dialog .field input:focus,.wa-dialog .field textarea:focus{
+  outline:none;border-color:var(--rose-soft);box-shadow:0 0 0 3px rgba(215,122,148,.22);
+}
+.wa-dialog .btn-wa{width:100%;margin-top:4px}
+.wa-dialog-note{text-align:center;color:var(--muted);font-size:.85rem;margin-top:14px}
+body.wa-dialog-locked{overflow:hidden}
+@media(max-width:560px){
+  .wa-dialog-overlay{padding:14px 12px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .wa-dialog{padding:30px 22px 24px;border-radius:22px;max-height:calc(100dvh - 36px)}
+  .wa-dialog h2{font-size:1.5rem}
+  .wa-dialog-icon{width:50px;height:50px;margin-bottom:14px}
+  .wa-dialog-icon svg{width:27px;height:27px}
+}
+@media(prefers-reduced-motion:reduce){
+  .wa-dialog-overlay,.wa-dialog{transition:none}
+  .wa-dialog{transform:none}
+}
 </style>
 </head>
 <body>
@@ -1112,6 +1173,47 @@ nav.main a{font-size:.78rem;letter-spacing:.18em;white-space:nowrap;padding:10px
 </div>
 <button class="to-top" id="toTop" aria-label="Back to top">↑</button>
 
+<div class="wa-dialog-overlay" id="waDialogOverlay" aria-hidden="true">
+  <div class="wa-dialog" role="dialog" aria-modal="true" aria-labelledby="waDialogTitle">
+    <button type="button" class="wa-dialog-close" id="waDialogClose" aria-label="Close dialog">×</button>
+    <div class="wa-dialog-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+    </div>
+    <h2 id="waDialogTitle">Tell Us About Your Gift</h2>
+    <p class="wa-dialog-sub">Share a few details first — then we will take you to WhatsApp with your message ready to send.</p>
+    <div class="wa-dialog-product" id="waDialogProduct">
+      <span>I want this one</span>
+      <b id="waDialogProductName"></b>
+    </div>
+    <form id="waDialogForm">
+      <div class="field">
+        <label for="dName">Your Name</label>
+        <input id="dName" type="text" placeholder="For example: Ahmed Khan" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="dOccasion">Occasion</label>
+        <select id="dOccasion">
+          <option value="">Select an occasion</option>
+          <option>Birthday</option>
+          <option>Anniversary</option>
+          <option>Wedding</option>
+          <option>Eid</option>
+          <option>Just Because</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="dMessage">Why Are You Messaging Us?</label>
+        <textarea id="dMessage" placeholder="For example: I want this bouquet for my wife's birthday. Please share the price and delivery details."></textarea>
+      </div>
+      <button type="submit" class="btn btn-wa">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+        Continue to WhatsApp
+      </button>
+    </form>
+  </div>
+</div>
+
 <script>
 (function(){
   var menuBtn=document.getElementById('menuBtn'), nav=document.getElementById('mainNav');
@@ -1207,6 +1309,73 @@ nav.main a{font-size:.78rem;letter-spacing:.18em;white-space:nowrap;padding:10px
     toTop.classList.toggle('show',window.scrollY>700);
   },{passive:true});
   toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+
+  /* WhatsApp dialog: every WhatsApp link opens the dialog first.
+     The custom order form above keeps its own direct flow. */
+  var waOverlay=document.getElementById('waDialogOverlay');
+  var waProductBox=document.getElementById('waDialogProduct');
+  var waProductName=document.getElementById('waDialogProductName');
+  var waSelectedProduct='';
+  var waLastTrigger=null;
+  function openWaDialog(product,trigger){
+    waSelectedProduct=product||'';
+    waLastTrigger=trigger||null;
+    if(waSelectedProduct){
+      waProductName.textContent=waSelectedProduct;
+      waProductBox.classList.add('show');
+    }else{
+      waProductName.textContent='';
+      waProductBox.classList.remove('show');
+    }
+    waOverlay.classList.add('open');
+    waOverlay.setAttribute('aria-hidden','false');
+    document.body.classList.add('wa-dialog-locked');
+    if(window.matchMedia&&window.matchMedia('(pointer:fine)').matches){
+      var nameField=document.getElementById('dName');
+      setTimeout(function(){ nameField.focus(); },60);
+    }
+  }
+  function closeWaDialog(){
+    waOverlay.classList.remove('open');
+    waOverlay.setAttribute('aria-hidden','true');
+    document.body.classList.remove('wa-dialog-locked');
+    if(waLastTrigger&&waLastTrigger.focus) waLastTrigger.focus();
+  }
+  document.querySelectorAll('a[href*="wa.me/923445439120"]').forEach(function(link){
+    link.addEventListener('click',function(e){
+      e.preventDefault();
+      var product='';
+      var card=link.closest?link.closest('.card'):null;
+      if(card){
+        var heading=card.querySelector('h3');
+        if(heading) product=heading.textContent.trim();
+      }
+      openWaDialog(product,link);
+    });
+  });
+  document.getElementById('waDialogClose').addEventListener('click',closeWaDialog);
+  waOverlay.addEventListener('click',function(e){
+    if(e.target===waOverlay) closeWaDialog();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&waOverlay.classList.contains('open')) closeWaDialog();
+  });
+  document.getElementById('waDialogForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=document.getElementById('dName').value.trim();
+    var occasion=document.getElementById('dOccasion').value;
+    var message=document.getElementById('dMessage').value.trim();
+    var lines=['Hello Imperial Gift Corner!'];
+    if(name) lines.push('My name is '+name+'.');
+    if(waSelectedProduct) lines.push('I want this one: '+waSelectedProduct+'.');
+    if(occasion) lines.push('Occasion: '+occasion);
+    if(message) lines.push('My message: '+message);
+    if(!waSelectedProduct&&!message) lines.push('I would like to order a bouquet / gift.');
+    lines.push('','Please share the price and delivery details. Thank you!');
+    var url='https://wa.me/923445439120?text='+encodeURIComponent(lines.join('\n'));
+    window.open(url,'_blank','noopener');
+    closeWaDialog();
+  });
 })();
 </script>
 </body>
