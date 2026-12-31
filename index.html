@@ -1310,7 +1310,54 @@ body.skeleton-active #noResults{visibility:hidden}
   .wa-continue-btn.is-progress,.wa-continue-btn.is-done{width:100%;height:56px;border-radius:999px!important}
   .wa-continue-btn.is-progress .btn-label,.wa-continue-btn.is-done .btn-label{opacity:1;transform:none}
 }
+
+/* ===== Search Expand fix: gol icon se shuru, har screen par =====
+   Pehle search sirf JS se collapsed hota tha, is liye desktop par
+   (khaas taur par reduced-motion / JS der se chale to) poora khula
+   pill bar nazar aata tha aur effect dikhta hi nahi tha. Ab markup
+   hi is-collapsed hai: 46px gol icon button, click/focus par spring
+   stretch se bar, khaali + blur par wapas gol. margin-left:auto se
+   icon aur Instagram/WhatsApp buttons hamesha right par rehte hain
+   aur bar bayein taraf khulta hai — buttons kabhi nahi kat-te. */
+.search{margin-left:auto}
+.search.is-collapsed{
+  flex:0 0 46px!important;width:46px!important;min-width:46px!important;max-width:46px!important;
+  height:46px;padding:0!important;gap:0!important;justify-content:center;cursor:pointer;
+}
+.search.is-collapsed svg{flex:none}
+.search.is-expanded{
+  flex:0 1 auto!important;width:min(338px,30vw)!important;min-width:0!important;max-width:min(338px,30vw)!important;
+  gap:9px!important;
+}
+@media(min-width:901px) and (max-width:1280px){.search.is-expanded{width:292px!important;max-width:292px!important}}
+@media(min-width:901px) and (max-width:1100px){.search.is-expanded{width:214px!important;max-width:214px!important}}
+@media(min-width:901px) and (max-width:960px){.search.is-expanded{width:196px!important;max-width:196px!important}}
+/* 821–900px: gol icon pehli row mein hi rehta hai, khulne par bar
+   apni poori-width wali doosri row le leta hai */
+@media(min-width:821px) and (max-width:900px){
+  .search.is-collapsed{margin-left:auto}
+  .search.is-expanded{order:5;flex:1 1 100%!important;width:100%!important;max-width:none!important;margin-left:0}
+}
+/* Mobile: gol icon upar wali row mein logo ke saath, khulne par
+   Instagram/WhatsApp ke neeche poori width ka bar */
+@media(max-width:820px){
+  .logo{flex:0 1 auto;min-width:0}
+  .search.is-collapsed{order:2;margin-left:auto}
+  .menu-btn{order:3;margin-left:0}
+  .ig-head{order:4}
+  .wa-head{order:5}
+  .ig-head,.wa-head{flex:1 1 calc(50% - 5px);min-width:0}
+  .search.is-expanded{order:6;flex:1 1 100%!important;width:100%!important;max-width:none!important;margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .search.is-collapsed,.search.is-expanded{transition:none!important}
+}
 </style>
+<noscript><style>
+  .search.is-collapsed{flex:1 1 230px!important;width:auto!important;min-width:0!important;max-width:340px!important;padding:0 16px!important;gap:9px!important;justify-content:flex-start;cursor:text}
+  .search.is-collapsed input{opacity:1;pointer-events:auto;width:100%!important;flex:1 1 auto!important}
+  @media(max-width:900px){.search.is-collapsed{order:6;flex:1 1 100%!important;width:100%!important;max-width:none!important;margin-left:0}}
+</style></noscript>
 </head>
 <body>
 
@@ -1339,9 +1386,9 @@ body.skeleton-active #noResults{visibility:hidden}
       <a href="#custom">Custom</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <div class="search" role="search">
+    <div class="search is-collapsed" role="button" tabindex="0" aria-label="Open search" aria-expanded="false" title="Search gifts">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="searchInput" placeholder="Search bouquets and gifts…" aria-label="Search bouquets and gifts">
+      <input type="search" id="searchInput" placeholder="Search bouquets and gifts…" aria-label="Search bouquets and gifts" tabindex="-1">
       <button type="button" class="search-clear" id="searchClear" aria-label="Hold to clear search" title="Hold to clear search"><span aria-hidden="true">×</span></button>
     </div>
     <a class="ig-head" href="https://www.instagram.com/imperialgiftcorner/#" target="_blank" rel="noopener" aria-label="Imperial Gift Corner on Instagram — @imperialgiftcorner">
@@ -2966,30 +3013,34 @@ body.skeleton-active #noResults{visibility:hidden}
     searchBox.classList.remove('is-collapsed');
     searchBox.classList.add('is-expanded');
     searchBox.setAttribute('role','search');
+    searchBox.setAttribute('aria-expanded','true');
     searchBox.removeAttribute('aria-label');
     searchBox.removeAttribute('tabindex');
+    if(searchInput) searchInput.removeAttribute('tabindex');
     if(wasCollapsed&&searchInput&&!searchInput.value) typePlaceholder();
     if(focusIt&&searchInput) setTimeout(function(){searchInput.focus();},reduced?0:90);
   }
   function collapseSearch(){
-    if(!searchBox||reduced) return;
+    if(!searchBox) return;
     if(searchInput&&searchInput.value.trim()) return;
     clearInterval(typeTimer);
     searchBox.classList.remove('is-expanded');
     searchBox.classList.add('is-collapsed');
     searchBox.setAttribute('role','button');
     searchBox.setAttribute('aria-label','Open search');
+    searchBox.setAttribute('aria-expanded','false');
     searchBox.setAttribute('tabindex','0');
+    if(searchInput) searchInput.setAttribute('tabindex','-1');
   }
-  if(searchBox&&searchInput&&!reduced){
-    searchBox.classList.add('is-collapsed');
-    searchBox.setAttribute('title','Search gifts');
-    searchBox.setAttribute('role','button');
-    searchBox.setAttribute('aria-label','Open search');
-    searchBox.setAttribute('tabindex','0');
+  /* Markup hi gol icon (is-collapsed) hai, is liye desktop par bhi
+     pehle se khula bar kabhi nahi dikhta. Reduced-motion par bhi
+     icon se shuru hota hai, bas stretch animation nahi chalti. */
+  if(searchBox&&searchInput){
     searchBox.addEventListener('keydown',function(e){
       if(searchBox.classList.contains('is-collapsed')&&(e.key==='Enter'||e.key===' ')){
         e.preventDefault(); expandSearch(true);
+      }else if(e.key==='Escape'&&searchBox.classList.contains('is-expanded')&&!searchInput.value.trim()){
+        e.preventDefault(); searchInput.blur(); collapseSearch(); searchBox.focus();
       }
     });
     searchBox.addEventListener('pointerdown',function(e){
